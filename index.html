@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ポッキー何本分？</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background: linear-gradient(180deg, #fef9f3 0%, #fff5eb 50%, #ffeedd 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 4px 20px rgba(180, 140, 100, 0.15);
+            padding: 32px;
+            margin-bottom: 20px;
+            border: 2px solid #f5e6d3;
+        }
+
+        h1 {
+            text-align: center;
+            color: #5a4a3a;
+            margin-bottom: 8px;
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8b7b6b;
+            margin-bottom: 28px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #6b5b4b;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e8ddd0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #fdfbf9;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #c9a87c;
+            box-shadow: 0 0 0 3px rgba(201, 168, 124, 0.2);
+            background: #ffffff;
+        }
+
+        input[type="text"]::placeholder {
+            color: #bbb0a0;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 500px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #e8a87c 0%, #d4956a 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 149, 106, 0.35);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #d0c8c0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #fff8f0 0%, #fff3e6 100%);
+            border: 2px solid #f0e0d0;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #8b7b6b;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #c47a4a;
+        }
+
+        .comment {
+            background: #f9f5f0;
+            padding: 14px 18px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 15px;
+            color: #6b5b4b;
+            margin-top: 16px;
+            border: 1px solid #ebe0d5;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #9b8b7b;
+        }
+
+        .loading::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .error {
+            background: #fff5f5;
+            color: #c45a5a;
+            padding: 14px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+            border: 1px solid #f0d5d5;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #a09080;
+            font-size: 12px;
+            margin-top: 16px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>ポッキー何本分？</h1>
+            <p class="subtitle">現在地から目的地までの距離を<br>「ポッキー何本分」で表示します</p>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="origin">現在地</label>
+                    <input type="text" id="origin" placeholder="例: 東京駅">
+                </div>
+                <div class="input-group">
+                    <label for="destination">目的地</label>
+                    <input type="text" id="destination" placeholder="例: 大阪駅">
+                </div>
+            </div>
+
+            <button id="calcBtn" onclick="calculateDistance()">距離を計算</button>
+
+            <div id="loading" class="loading" style="display: none;">
+                計算中
+            </div>
+
+            <div id="error" class="error" style="display: none;"></div>
+
+            <div id="result" class="result">
+                <div class="result-box">
+                    <div class="result-label">ポッキー換算</div>
+                    <div class="result-value" id="domeCount">-</div>
+                </div>
+                <div class="comment" id="comment"></div>
+            </div>
+
+        </div>
+
+        <p class="footer">
+            ※ 住所、駅名、観光地名などを入力できます<br>
+            ※ 直線距離のため、実際の移動距離とは異なります
+        </p>
+    </div>
+
+    <script>
+        const POCKY_LENGTH = 0.135; // ポッキー1本の長さ（メートル）
+
+        async function geocode(address) {
+            const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address)}&format=json&limit=1`;
+            
+            const response = await fetch(url, {
+                headers: { 'User-Agent': 'TokyoDomeDistanceApp/1.0' }
+            });
+            
+            const data = await response.json();
+            
+            if (data && data.length > 0) {
+                return {
+                    lat: parseFloat(data[0].lat),
+                    lon: parseFloat(data[0].lon)
+                };
+            }
+            return null;
+        }
+
+        function haversineDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            
+            const phi1 = lat1 * Math.PI / 180;
+            const phi2 = lat2 * Math.PI / 180;
+            const deltaPhi = (lat2 - lat1) * Math.PI / 180;
+            const deltaLambda = (lon2 - lon1) * Math.PI / 180;
+            
+            const a = Math.sin(deltaPhi / 2) ** 2 +
+                      Math.cos(phi1) * Math.cos(phi2) * Math.sin(deltaLambda / 2) ** 2;
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            
+            return R * c;
+        }
+
+        function getComment(pockyCount) {
+            if (pockyCount < 100) return 'すぐそこですね！';
+            if (pockyCount < 1000) return '散歩にちょうど良い距離です';
+            if (pockyCount < 10000) return '自転車がおすすめの距離です';
+            if (pockyCount < 100000) return '車や電車での移動が良さそうです';
+            if (pockyCount < 1000000) return '新幹線の距離感ですね';
+            return '飛行機での移動をおすすめします！';
+        }
+
+        async function calculateDistance() {
+            const origin = document.getElementById('origin').value.trim();
+            const destination = document.getElementById('destination').value.trim();
+            
+            const errorEl = document.getElementById('error');
+            const resultEl = document.getElementById('result');
+            const loadingEl = document.getElementById('loading');
+            const calcBtn = document.getElementById('calcBtn');
+            
+            errorEl.style.display = 'none';
+            resultEl.classList.remove('show');
+            
+            if (!origin || !destination) {
+                errorEl.textContent = '現在地と目的地の両方を入力してください';
+                errorEl.style.display = 'block';
+                return;
+            }
+            
+            loadingEl.style.display = 'block';
+            calcBtn.disabled = true;
+            
+            try {
+                const originCoords = await geocode(origin);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                const destCoords = await geocode(destination);
+                
+                if (!originCoords) {
+                    throw new Error(`「${origin}」の場所が見つかりませんでした`);
+                }
+                if (!destCoords) {
+                    throw new Error(`「${destination}」の場所が見つかりませんでした`);
+                }
+                
+                const distance = haversineDistance(
+                    originCoords.lat, originCoords.lon,
+                    destCoords.lat, destCoords.lon
+                );
+                const pockyCount = distance / POCKY_LENGTH;
+                
+                // 本数をカンマ区切りでフォーマット
+                const formattedCount = Math.round(pockyCount).toLocaleString();
+                document.getElementById('domeCount').textContent = `${formattedCount} 本分`;
+                document.getElementById('comment').textContent = getComment(pockyCount);
+                
+                resultEl.classList.add('show');
+                
+            } catch (error) {
+                errorEl.textContent = error.message;
+                errorEl.style.display = 'block';
+            } finally {
+                loadingEl.style.display = 'none';
+                calcBtn.disabled = false;
+            }
+        }
+
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                calculateDistance();
+            }
+        });
+    </script>
+</body>
+</html>
